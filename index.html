@@ -24,6 +24,13 @@
     .muted{color:var(--muted);font-size:13px}
     .progress{height:8px;background:#304057;border-radius:9px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
     .exercise{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+    .exerciseimg{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:12px;margin:10px 0 8px;border:1px solid var(--line);cursor:zoom-in}
+    .muscles{font-size:12px;color:#d4e4f5;margin:6px 0 10px}.muscles strong{color:var(--accent)}
+    .howto{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 12px;padding-left:19px}.howto li{margin:3px 0}
+    .zoomhint{font-size:11px;color:var(--muted);text-align:right;margin-top:-5px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal.open{display:flex}.modalbox{width:min(100%,720px);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+    .modalbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.modalbar button{padding:8px 12px}.modalbox img{width:100%;height:auto;border-radius:12px}
     .exhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
     h2{font-size:18px;margin:0 0 4px} h3{font-size:15px;margin:0}
     .tag{font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
@@ -80,6 +87,9 @@
     <p>Recupera 60–90 secondi tra le serie. Usa un carico che ti permetta di completare le ripetizioni con tecnica corretta. Se senti dolore, interrompi l'esercizio. Lascia almeno 48 ore tra le sedute.</p>
   </div>
 </main>
+<div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-label="Immagine esercizio">
+ <div class="modalbox"><div class="modalbar"><strong id="modalTitle">Esercizio</strong><button class="secondary" id="closeModal">Chiudi ✕</button></div><img id="modalImage" src="" alt="Illustrazione ingrandita dell'esercizio"></div>
+</div>
 <footer>I tuoi dati restano salvati in questo browser su questo iPhone.</footer>
 <script>
 const plans = {
@@ -114,6 +124,19 @@ const plans = {
   ]
  }
 };
+const exerciseInfo = {
+ "Chest press": {image:"chest-press.jpg", muscles:"Pettorali (principali), tricipiti e deltoidi anteriori", steps:["Regola il sedile in modo che le maniglie siano all'altezza del petto.","Appoggia bene schiena e piedi; impugna le maniglie.","Spingi in avanti senza bloccare i gomiti.","Ritorna lentamente, senza far sbattere i pesi."],tip:"Mantieni i polsi in linea con gli avambracci e le spalle basse."},
+ "Shoulder press alla macchina": {image:"shoulder-press.jpg", muscles:"Deltoidi (soprattutto anteriori e laterali) e tricipiti", steps:["Regola il sedile: le maniglie devono partire circa all'altezza delle orecchie.","Tieni la schiena appoggiata e i piedi stabili.","Spingi verso l'alto in modo controllato.","Scendi lentamente senza forzare l'ampiezza."],tip:"Non inarcare la schiena e non bloccare bruscamente i gomiti."},
+ "Alzate laterali con manubri": {image:"lateral-raise.jpg", muscles:"Deltoide laterale; trapezio come muscolo di supporto", steps:["In piedi, tieni un manubrio per mano e le braccia lungo i fianchi.","Con gomiti leggermente piegati, solleva le braccia lateralmente.","Fermati circa all'altezza delle spalle.","Abbassa lentamente i manubri."],tip:"Usa un peso leggero: evita slanci e non sollevare le spalle verso le orecchie."},
+ "Leg press": {image:"leg-press.jpg", muscles:"Quadricipiti, glutei e posteriori della coscia", steps:["Appoggia schiena e bacino allo schienale e metti i piedi sulla pedana.","Sblocca la sicurezza secondo il modello della macchina.","Spingi la pedana senza bloccare le ginocchia.","Piega lentamente le gambe fin dove mantieni il bacino appoggiato."],tip:"Le ginocchia seguono la direzione delle punte dei piedi; non scendere oltre il comfort."},
+ "Push down tricipiti ai cavi": {image:"triceps-pushdown.jpg", muscles:"Tricipite brachiale", steps:["In piedi davanti al cavo alto, impugna la barra o la corda.","Tieni i gomiti vicini al busto.","Distendi gli avambracci verso il basso.","Ritorna lentamente senza far avanzare i gomiti."],tip:"Muovi soprattutto gli avambracci, senza dondolare il busto."},
+ "Crunch alla macchina": {image:"machine-crunch.jpg", muscles:"Retto dell'addome e obliqui come stabilizzatori", steps:["Regola la macchina e appoggia il busto ai supporti.","Espira mentre fletti il busto in avanti contraendo l'addome.","Fai una breve pausa nella posizione raccolta.","Ritorna lentamente senza lasciar risalire i pesi di colpo."],tip:"Non tirare con le braccia e non spingere il collo in avanti."},
+ "Lat machine avanti": {image:"lat-machine.jpg", muscles:"Gran dorsale, grande rotondo, bicipiti e muscoli della parte alta della schiena", steps:["Regola il fermo sulle cosce e siediti con i piedi a terra.","Afferra la barra poco oltre la larghezza delle spalle.","Tira la barra verso la parte alta del petto, guidando i gomiti verso il basso.","Rilascia lentamente fino a distendere le braccia senza perdere il controllo."],tip:"Tira davanti al corpo, mai dietro la nuca; evita di dondolare."},
+ "Rematore alla macchina o ai cavi": {image:"seated-row.jpg", muscles:"Dorsali, romboidi, trapezio medio e bicipiti", steps:["Siediti stabile e, se presenti, appoggia i piedi ai supporti.","Afferra la maniglia con le braccia distese e il busto neutro.","Tira verso l'addome portando i gomiti indietro.","Avanza lentamente le braccia senza incurvare la schiena."],tip:"Avvicina le scapole senza slanciare il busto all'indietro."},
+ "Pectoral machine": {image:"pec-deck.jpg", muscles:"Pettorali; deltoide anteriore come supporto", steps:["Regola sedile e schienale in modo che le braccia siano all'altezza del petto.","Appoggia la schiena e mantieni i gomiti leggermente piegati.","Chiudi le braccia davanti al petto con movimento fluido.","Riapri lentamente fino a una posizione comoda, senza forzare le spalle."],tip:"Non esagerare con l'apertura: mantieni il controllo per tutto il movimento."},
+ "Leg curl": {image:"leg-curl.jpg", muscles:"Ischiocrurali (posteriori della coscia); polpacci come supporto", steps:["Regola il rullo poco sopra i talloni e allinea il ginocchio al perno della macchina.","Afferra le maniglie e mantieni il bacino stabile.","Fletti le ginocchia portando il rullo verso i glutei.","Ritorna lentamente senza lasciare cadere il peso."],tip:"Evita di inarcare la schiena o sollevare il bacino."},
+ "Curl bicipiti con manubri": {image:"biceps-curl.jpg", muscles:"Bicipite brachiale e brachiale", steps:["In piedi, tieni i manubri ai lati con i palmi rivolti in avanti.","Mantieni i gomiti vicini al busto.","Piega i gomiti portando i manubri verso le spalle.","Abbassa lentamente fino quasi a distendere le braccia."],tip:"Tieni fermo il busto: niente slanci con la schiena."}
+};
 let current="A";
 const key="myGymDataV1";
 let data=JSON.parse(localStorage.getItem(key)||'{"workouts":[],"body":[],"checks":{},"weights":{}}');
@@ -135,7 +158,8 @@ function render(){
     const ck=!!data.checks[id+"_"+s];
     setsHtml+=`<div class="set"><label><input type="checkbox" data-check="${id}_${s}" ${ck?"checked":""}> Serie ${s}</label><strong>${ex.reps}</strong></div>`;
    }
-   card.innerHTML=`<div class="exhead"><div><div class="tag">${section}</div><h2>${ex.name}</h2></div></div><div class="desc">${ex.desc}</div><div class="setrow">${setsHtml}</div>${ex.sets>1?`<div class="weightline"><label for="w_${id}">Peso utilizzato</label><div class="weightinput"><input id="w_${id}" type="number" min="0" step="0.5" placeholder="es. 15" value="${savedWeight}" data-weight="${id}"><span class="unit">kg</span></div></div>`:""}`;
+   const info=exerciseInfo[ex.name];
+   card.innerHTML=`<div class="exhead"><div><div class="tag">${section}</div><h2>${ex.name}</h2></div></div>${info?`<img class="exerciseimg" src="${info.image}" alt="Illustrazione 3D: ${ex.name}" data-enlarge="${info.image}" data-title="${ex.name}"><div class="zoomhint">Tocca l'immagine per ingrandirla</div><div class="muscles"><strong>Muscoli coinvolti:</strong> ${info.muscles}</div><ol class="howto">${info.steps.map(x=>`<li>${x}</li>`).join("")}</ol><div class="desc"><strong>Consiglio:</strong> ${info.tip}</div>`:`<div class="desc">${ex.desc}</div>`}<div class="setrow">${setsHtml}</div>${ex.sets>1?`<div class="weightline"><label for="w_${id}">Peso utilizzato</label><div class="weightinput"><input id="w_${id}" type="number" min="0" step="0.5" placeholder="es. 15" value="${savedWeight}" data-weight="${id}"><span class="unit">kg</span></div></div>`:""}`;
    root.appendChild(card);
   });
  });
@@ -169,6 +193,15 @@ function renderHistory(){
  const b=document.getElementById("bodyHistory");
  b.innerHTML=data.body.length?'<div class="sectiontitle">Storico peso corporeo</div>'+data.body.map(x=>`<div class="historyitem">${new Date(x.date).toLocaleDateString("it-IT")} <strong style="float:right">${x.weight.toFixed(1)} kg</strong></div>`).join(""):"";
 }
+document.getElementById("workout").addEventListener("click",e=>{
+ const img=e.target.closest("[data-enlarge]");if(!img)return;
+ document.getElementById("modalTitle").textContent=img.dataset.title;
+ document.getElementById("modalImage").src=img.dataset.enlarge;
+ document.getElementById("imageModal").classList.add("open");
+});
+function closeImageModal(){document.getElementById("imageModal").classList.remove("open");document.getElementById("modalImage").src=""}
+document.getElementById("closeModal").addEventListener("click",closeImageModal);
+document.getElementById("imageModal").addEventListener("click",e=>{if(e.target.id==="imageModal")closeImageModal()});
 render();renderHistory();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
