@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Gym">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>My Gym</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1d2a3e;--text:#f4f7fb;--muted:#aab7c8;--accent:#77e0ae;--line:#2b3a50;--warn:#ffd37a}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    header{padding:22px 18px 14px;background:linear-gradient(140deg,#17263b,#101827)}
+    h1{font-size:27px;margin:0 0 5px} header p{color:var(--muted);margin:0;font-size:14px}
+    main{max-width:760px;margin:auto;padding:14px 14px 36px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+    button,.tab{border:0;border-radius:13px;padding:13px 12px;font-weight:700;font-size:15px;background:var(--panel2);color:var(--text)}
+    .tab.active,button.primary{background:var(--accent);color:#082116}
+    .summary{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+    .summaryrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .muted{color:var(--muted);font-size:13px}
+    .progress{height:8px;background:#304057;border-radius:9px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+    .exercise{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+    .exhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    h2{font-size:18px;margin:0 0 4px} h3{font-size:15px;margin:0}
+    .tag{font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .desc{font-size:13px;color:var(--muted);line-height:1.4;margin:8px 0 12px}
+    .setrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .set{background:var(--panel2);padding:9px 7px;border-radius:11px;text-align:center}
+    .set label{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--muted);margin-bottom:7px}
+    input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+    input[type=number],input[type=date],input[type=text]{width:100%;border:1px solid var(--line);border-radius:9px;background:#0d1726;color:var(--text);padding:10px;font-size:16px}
+    .weightline{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-top:11px}
+    .weightline label{font-size:13px;color:var(--muted)}
+    .weightinput{display:flex;align-items:center;gap:7px;max-width:145px}.weightinput input{width:100%;text-align:right}.unit{font-size:13px;color:var(--muted)}
+    .sectiontitle{margin:22px 2px 8px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+    button.secondary{background:var(--panel2);border:1px solid var(--line)}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+    .panel p{color:var(--muted);font-size:13px;line-height:1.45}
+    .field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+    .historyitem{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.historyitem:last-child{border:0}
+    .hidden{display:none!important}
+    footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+  </style>
+</head>
+<body>
+<header><h1>My Gym 💪</h1><p>La tua scheda · 2 allenamenti a settimana · obiettivo iniziale 85 kg</p></header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="A">Giorno A</button>
+    <button class="tab" data-tab="B">Giorno B</button>
+  </div>
+  <div class="summary">
+    <div class="summaryrow"><div><strong id="dayTitle">Giorno A</strong><div class="muted" id="dayFocus">Petto · spalle · tricipiti · gambe · addome</div></div><strong id="progressText">0%</strong></div>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <div class="muted" style="margin-top:8px" id="dateLabel"></div>
+  </div>
+  <div id="workout"></div>
+  <div class="actions">
+    <button class="primary" id="saveWorkout">Salva allenamento</button>
+    <button class="secondary" id="resetChecks">Azzera spunte</button>
+  </div>
+  <div class="panel">
+    <h3>Il mio peso corporeo</h3>
+    <p>Registra il peso una volta a settimana, possibilmente nelle stesse condizioni.</p>
+    <div class="weightline"><label for="bodyWeight">Peso di oggi</label><div class="weightinput"><input id="bodyWeight" type="number" min="0" step="0.1" placeholder="90,0"><span class="unit">kg</span></div></div>
+    <button class="primary" style="width:100%;margin-top:10px" id="saveBodyWeight">Registra peso</button>
+    <div id="bodyHistory"></div>
+  </div>
+  <div class="panel">
+    <h3>Storico allenamenti</h3>
+    <div id="history"><p>Non hai ancora salvato allenamenti.</p></div>
+  </div>
+  <div class="panel">
+    <h3>Promemoria</h3>
+    <p>Recupera 60–90 secondi tra le serie. Usa un carico che ti permetta di completare le ripetizioni con tecnica corretta. Se senti dolore, interrompi l'esercizio. Lascia almeno 48 ore tra le sedute.</p>
+  </div>
+</main>
+<footer>I tuoi dati restano salvati in questo browser su questo iPhone.</footer>
+<script>
+const plans = {
+ A:{
+  focus:"Petto · spalle · tricipiti · gambe · addome",
+  sections:[
+   ["Riscaldamento",[{name:"Tapis roulant",sets:1,reps:"10 min",desc:"Camminata progressiva, ritmo comodo."}]],
+   ["Forza",[
+    {name:"Chest press",sets:3,reps:"12",desc:"Spingi in avanti senza bloccare i gomiti."},
+    {name:"Shoulder press alla macchina",sets:3,reps:"12",desc:"Spingi verso l'alto mantenendo la schiena appoggiata."},
+    {name:"Alzate laterali con manubri",sets:3,reps:"12",desc:"Usa manubri leggeri; solleva fino all'altezza delle spalle."},
+    {name:"Leg press",sets:3,reps:"12",desc:"Spingi senza bloccare le ginocchia e senza scendere oltre il comfort."},
+    {name:"Push down tricipiti ai cavi",sets:3,reps:"12",desc:"Gomiti vicini al busto, distendi le braccia."},
+    {name:"Crunch alla macchina",sets:3,reps:"15",desc:"Chiudi il busto contraendo gli addominali."}
+   ]],
+   ["Cardio",[{name:"Tapis roulant o ellittica",sets:1,reps:"20 min",desc:"Ritmo moderato: devi riuscire ancora a parlare."}]]
+  ]
+ },
+ B:{
+  focus:"Schiena · petto · bicipiti · gambe · addome",
+  sections:[
+   ["Riscaldamento",[{name:"Cyclette",sets:1,reps:"10 min",desc:"Pedalata progressiva e tranquilla."}]],
+   ["Forza",[
+    {name:"Lat machine avanti",sets:3,reps:"12",desc:"Porta la barra verso la parte alta del petto."},
+    {name:"Rematore alla macchina o ai cavi",sets:3,reps:"12",desc:"Tira le maniglie verso l'addome senza slanciare il busto."},
+    {name:"Pectoral machine",sets:3,reps:"12",desc:"Chiudi le braccia davanti al petto con controllo."},
+    {name:"Leg curl",sets:3,reps:"12",desc:"Fletti le ginocchia lentamente e controlla il ritorno."},
+    {name:"Curl bicipiti con manubri",sets:3,reps:"12",desc:"Gomiti vicini al busto, niente slanci."},
+    {name:"Crunch alla macchina",sets:3,reps:"15",desc:"Movimento controllato, senza tirare il collo."}
+   ]],
+   ["Cardio",[{name:"Tapis roulant o ellittica",sets:1,reps:"20 min",desc:"Camminata sostenuta o ellittica a intensità moderata."}]]
+  ]
+ }
+};
+let current="A";
+const key="myGymDataV1";
+let data=JSON.parse(localStorage.getItem(key)||'{"workouts":[],"body":[],"checks":{},"weights":{}}');
+function persist(){localStorage.setItem(key,JSON.stringify(data))}
+function exerciseId(day,name){return day+"_"+name.toLowerCase().replace(/[^a-z0-9]+/g,"_")}
+function render(){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===current));
+ const plan=plans[current];document.getElementById("dayTitle").textContent="Giorno "+current;
+ document.getElementById("dayFocus").textContent=plan.focus;
+ document.getElementById("dateLabel").textContent="Data: "+new Date().toLocaleDateString("it-IT");
+ const root=document.getElementById("workout");root.innerHTML="";
+ plan.sections.forEach(([section,items])=>{
+  const label=document.createElement("div");label.className="sectiontitle";label.textContent=section;root.appendChild(label);
+  items.forEach(ex=>{
+   const id=exerciseId(current,ex.name), card=document.createElement("div");card.className="exercise";
+   const savedWeight=data.weights[id]??"";
+   let setsHtml="";
+   for(let s=1;s<=ex.sets;s++){
+    const ck=!!data.checks[id+"_"+s];
+    setsHtml+=`<div class="set"><label><input type="checkbox" data-check="${id}_${s}" ${ck?"checked":""}> Serie ${s}</label><strong>${ex.reps}</strong></div>`;
+   }
+   card.innerHTML=`<div class="exhead"><div><div class="tag">${section}</div><h2>${ex.name}</h2></div></div><div class="desc">${ex.desc}</div><div class="setrow">${setsHtml}</div>${ex.sets>1?`<div class="weightline"><label for="w_${id}">Peso utilizzato</label><div class="weightinput"><input id="w_${id}" type="number" min="0" step="0.5" placeholder="es. 15" value="${savedWeight}" data-weight="${id}"><span class="unit">kg</span></div></div>`:""}`;
+   root.appendChild(card);
+  });
+ });
+ root.querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{data.checks[el.dataset.check]=el.checked;persist();updateProgress()}));
+ root.querySelectorAll("[data-weight]").forEach(el=>el.addEventListener("change",()=>{data.weights[el.dataset.weight]=el.value;persist()}));
+ updateProgress();
+}
+function updateProgress(){
+ const all=[...document.querySelectorAll("[data-check]")];const done=all.filter(x=>x.checked).length;const pct=all.length?Math.round(done/all.length*100):0;
+ document.getElementById("progressText").textContent=pct+"%";document.getElementById("progressBar").style.width=pct+"%";
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.tab;render()}));
+document.getElementById("resetChecks").addEventListener("click",()=>{
+ if(!confirm("Vuoi azzerare tutte le spunte di questo allenamento?"))return;
+ Object.keys(data.checks).filter(k=>k.startsWith(current+"_")).forEach(k=>delete data.checks[k]);persist();render();
+});
+document.getElementById("saveWorkout").addEventListener("click",()=>{
+ const weights={};document.querySelectorAll("[data-weight]").forEach(el=>{if(el.value)weights[el.dataset.weight]=el.value});
+ const all=[...document.querySelectorAll("[data-check]")],done=all.filter(x=>x.checked).length;
+ data.workouts.unshift({day:current,date:new Date().toISOString(),done,total:all.length,weights});data.workouts=data.workouts.slice(0,40);persist();renderHistory();
+ alert("Allenamento salvato!");
+});
+document.getElementById("saveBodyWeight").addEventListener("click",()=>{
+ const v=parseFloat(document.getElementById("bodyWeight").value.replace(",","."));
+ if(!v||v<30||v>300){alert("Inserisci un peso valido in kg.");return}
+ data.body.unshift({date:new Date().toISOString(),weight:v});data.body=data.body.slice(0,60);persist();document.getElementById("bodyWeight").value="";renderHistory();
+});
+function renderHistory(){
+ const h=document.getElementById("history");
+ h.innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="historyitem"><strong>Giorno ${w.day}</strong> · ${new Date(w.date).toLocaleDateString("it-IT")}<br><span class="muted">${w.done}/${w.total} serie spuntate</span></div>`).join(""):"<p>Non hai ancora salvato allenamenti.</p>";
+ const b=document.getElementById("bodyHistory");
+ b.innerHTML=data.body.length?'<div class="sectiontitle">Storico peso corporeo</div>'+data.body.map(x=>`<div class="historyitem">${new Date(x.date).toLocaleDateString("it-IT")} <strong style="float:right">${x.weight.toFixed(1)} kg</strong></div>`).join(""):"";
+}
+render();renderHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
